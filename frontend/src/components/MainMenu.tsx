@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { checkIn, fetchSessionsAttended } from '../api'
 import CreateSession from './CreateSession'
+import DeleteSession from './DeleteSession'
 
 type Props = { role: string; onSignOut: () => void }
 
 function MainMenu({ role, onSignOut }: Props) {
   const [creatingSession, setCreatingSession] = useState(false)
+  const [deletingSession, setDeletingSession] = useState(false)
   const [sessionsAttended, setSessionsAttended] = useState<number | null>(null)
   const [message, setMessage] = useState<string | null>(null)
 
@@ -34,12 +36,19 @@ function MainMenu({ role, onSignOut }: Props) {
     return <CreateSession onDone={() => setCreatingSession(false)} />
   }
 
+  if (deletingSession) {
+    return <DeleteSession onDone={() => setDeletingSession(false)} />
+  }
+
   return (
     <section>
       <h2>Main menu</h2>
       {sessionsAttended !== null && <p>Sessions attended: {sessionsAttended}</p>}
       {role === 'coach' && (
-        <button onClick={() => setCreatingSession(true)}>Create Session</button>
+        <>
+          <button onClick={() => setCreatingSession(true)}>Create Session</button>
+          <button onClick={() => setDeletingSession(true)}>Delete Session</button>
+        </>
       )}
       <button onClick={handleCheckIn}>Check In</button>
       {message && <p role="alert">{message}</p>}
