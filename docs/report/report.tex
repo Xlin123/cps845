@@ -1,0 +1,425 @@
+% CPS845 Project 1 Report: CM, membership management for a recreational club
+% Build from this directory with: tectonic report.tex
+% Each section starts with a comment giving its status (outline, draft or reviewed), its
+% scope, and the sources it is based on. Sections follow the course's sample report:
+% overview, tools, requirements, system overview, UI/UX, data model, core features, build
+% and run, use of generative AI, issues resolved, and what was new.
+\documentclass[sigconf,nonacm]{acmart}
+
+\usepackage{listings}
+\usepackage{longtable}
+\usepackage{stfloats}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+
+\settopmatter{printacmref=false}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    frame=single
+}
+
+% Repository paths, identifiers and commands.
+\newcommand{\code}[1]{\texttt{#1}}
+
+% Unbreakable \code terms overflow the narrow sigconf columns; allow extra inter-word
+% stretch instead.
+\setlength{\emergencystretch}{3em}
+
+\title{CM: Membership Management for a Recreational Club}
+\subtitle{CPS845 Extreme Programming and Agile Processes, Project 1 Report}
+
+\author{Xavier Lin}
+\affiliation{\institution{Toronto Metropolitan University}\country{Canada}}
+
+% Suppress acmart's "Authors' address" footnote.
+\authorsaddresses{}
+
+\begin{document}
+
+% Status: draft
+% Scope: one paragraph. The app, the stack, how AI built it, and how much is built.
+% Sources: README.md, docs/user-stories.md, the merged pull requests #1 to #6.
+\begin{abstract}
+CM is a web application for a recreational club's customers, coaches and treasurer. It
+covers profiles, sessions, check-ins, payments and member notifications, from eight use
+cases worth 89 unadjusted use case points. It was built with generative AI: a team of
+AI agents, coordinated by the Gas City orchestration system, wrote the code, tests and
+pull requests, while the author wrote and approved the specifications and design
+decisions and reviewed and merged every change. At the time of writing, five of the eight
+use cases are merged, each specified as Gherkin scenarios that are bound one to one to
+automated tests.
+\end{abstract}
+
+\maketitle
+
+% ============================================
+% Overview
+% ============================================
+
+% Status: draft
+% Scope: the sample's Overview: the goal of the project, the chosen topic and what the
+%   app does, with its limits.
+% Sources: CPS845 Project 1 CM US.pdf, README.md, docs/decisions.md.
+\section{Overview}\label{sec:overview}
+
+The goal of this project was to build a functional application through generative AI.
+The topic is CM, membership management for a recreational club. The club has three kinds
+of user. A \emph{Customer} creates a profile, checks in to the sessions they attend,
+sees what they owe and pays it. A \emph{Coach} creates and deletes sessions and notifies
+members about them. The \emph{Treasurer} watches the club's funds, warns customers who
+have not paid, and lowers the funds to simulate paying coaches or rent.
+
+The app runs as one Docker container that serves a React frontend and a FastAPI backend
+over a SQLite database. Emails (profile confirmations, session notices and payment
+warnings) are written to an outbox table and the server log instead of being sent, so the
+project runs with no mail service, and payments are simulated, with no card.
+
+% ============================================
+% Tools
+% ============================================
+
+% Status: draft
+% Scope: the sample's Tools list: languages, frameworks, libraries and AI tools, with
+%   versions where the repository pins them.
+% Sources: backend/pyproject.toml, frontend/package.json, Dockerfile, README.md.
+\section{Tools}\label{sec:tools}
+
+\begin{itemize}
+  \item Python 3.12, managed with \code{uv}; FastAPI, Uvicorn and SQLAlchemy~2
+  \item SQLite
+  \item TypeScript, React~19 and Vite
+  \item pytest, Vitest and Testing Library; Ruff and ESLint
+  \item Docker (a multi-stage build) and GitHub Actions
+  \item Gherkin feature files for the specifications
+  \item Gas City with the gastown pack~\cite{gascitypacks}, Beads (\code{bd}) for work
+    items, and Claude Code
+  \item Claude Fable, Sonnet, Haiku and Mythos (Anthropic), as agents
+    (Section~\ref{sec:ai})
+  \item JetBrains IDEs, Git, GitHub and \code{gh}
+\end{itemize}
+
+% ============================================
+% Requirements
+% ============================================
+
+% Status: draft
+% Scope: the sample's Requirements table: each use case, what it means, where it is
+%   implemented, and its state. Mark unbuilt use cases honestly.
+% Sources: docs/user-stories.md, features/, backend/app/, frontend/src/components/, the
+%   merged pull requests.
+\section{Requirements}\label{sec:requirements}
+
+The requirements are the eight use cases of the project backlog. With three complex
+actors (an actor sum of 9) and a use case sum of 80, the project scores 89 unadjusted use
+case points. Each use case became one Gherkin feature file, and each feature was built as
+one pull request. Table~\ref{tab:requirements} lists them.
+
+\begin{table*}[htbp]
+\caption{Use cases, what they mean in the app, and where they are implemented.}
+\label{tab:requirements}
+\small
+\begin{tabular}{p{0.15\textwidth}p{0.33\textwidth}p{0.32\textwidth}p{0.11\textwidth}}
+\toprule
+Use case & What it means & Implementation & State \\
+\midrule
+Sign-in and roles & Email and password sign-in; one role per profile; the Treasurer
+  is created with a server command & \code{backend/app/auth.py}, \code{security.py},
+  \code{cli.py}, \code{routers/auth.py}; \code{SignIn.tsx} & Merged, \#2 \\
+Create Profile & Name, email, phone and password; a confirmation link; unconfirmed
+  profiles deleted after 4 days & \code{backend/app/profiles.py},
+  \code{routers/profiles.py} & Merged, \#5 \\
+Session Created & A Coach creates a dated, priced session; a collision offers overwrite
+  or cancel; a notice is queued & \code{backend/app/sessions.py},
+  \code{routers/sessions.py}; \code{CreateSession.tsx} & Merged, \#3 \\
+Session Deleted & A Coach selects sessions, confirms, and they are deleted all or
+  nothing; notices are updated & \code{backend/app/sessions.py};
+  \code{DeleteSession.tsx} & Merged, \#4 \\
+Check In & A member checks in to the session in progress; a Customer then owes its
+  price & \code{backend/app/check\_ins.py}, \code{routers/check\_ins.py};
+  \code{MainMenu.tsx} & Merged, \#6 \\
+Check Unpaid Sessions & A Customer sees dated unpaid sessions, each price and the total,
+  and pays & Built, not yet merged & In progress \\
+Club Finances & The Treasurer sees the funds and each member's balance, and lowers the
+  funds & \code{ClubFinances.tsx} is a placeholder & Planned \\
+Sessions Not Paid & The Treasurer sends one warning email per Customer who owes & --- &
+  Planned \\
+Notify Members & Coaches send queued session notices; the Treasurer sends warnings; each
+  option is limited by role & --- & Planned \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================
+% System overview
+% ============================================
+
+% Status: draft
+% Scope: the sample's System Overview: an architecture diagram and the key modules with
+%   their roles.
+% Sources: backend/app/, frontend/src/, Dockerfile.
+\section{System overview}\label{sec:system}
+
+Figure~\ref{fig:architecture} shows the architecture. The frontend calls the backend's
+JSON API under \code{/api}; the same container serves the built frontend at \code{/}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners, align=center, minimum width=2.2cm,
+      minimum height=0.9cm, font=\small},
+    node distance=0.5cm]
+  \node[box] (ui) {React frontend\\(Vite build)};
+  \node[box, right=of ui] (api) {FastAPI\\routers};
+  \node[box, right=of api] (svc) {Domain\\modules};
+  \node[box, below=of svc] (db) {SQLite\\(SQLAlchemy)};
+  \node[box, below=of api] (outbox) {Outbox\\table and log};
+  \draw[<->] (ui) -- node[above, font=\scriptsize] {/api} (api);
+  \draw[<->] (api) -- (svc);
+  \draw[<->] (svc) -- (db);
+  \draw[->] (svc) -- (outbox);
+\end{tikzpicture}
+\caption{CM runs as one container: the frontend, the API and the database.}
+\label{fig:architecture}
+\end{figure}
+
+Key modules and their roles:
+
+\begin{itemize}
+  \item \code{backend/app/main.py}: the app, its routers, the static frontend and the
+    hourly sweep of unconfirmed profiles
+  \item \code{backend/app/routers/}: one router per area (auth, profiles, sessions,
+    check-ins), turning requests into calls on the domain modules and errors into HTTP
+    status codes
+  \item \code{backend/app/security.py}: password hashing and random tokens
+  \item \code{backend/app/auth.py}: the signed-in session and the role check
+  \item \code{backend/app/profiles.py}: sign-up, confirmation and the pending sweep
+  \item \code{backend/app/sessions.py}: collisions, overwrite, delete and the notice
+    queue
+  \item \code{backend/app/check\_ins.py}: the check-in window and the one check-in per
+    session rule
+  \item \code{backend/app/clock.py}: the injected clock, so tests control time
+  \item \code{backend/app/cli.py}: the command that creates the Treasurer
+  \item \code{frontend/src/components/}: one screen per use case, with the main menu
+\end{itemize}
+
+% ============================================
+% UI/UX design
+% ============================================
+
+% Status: outline
+% Scope: the sample's UI/UX Design: layout decisions per role, how the main menu changes
+%   with the role, confirmations (overwrite, delete), and error messages from the use
+%   cases' alternative courses. Add screenshots of the sign-in screen, each role's main
+%   menu, Create Session with a collision, and Delete Session's confirmation.
+% Sources: frontend/src/components/, the feature files.
+\section{UI/UX design}\label{sec:ui}
+
+The main menu shows only the options the signed-in role may use. Destructive actions are
+confirmed: an overwrite lists the sessions it replaces, and a delete asks ``Are you sure
+you want to delete these?'' and lists the selected sessions, as the use cases require.
+
+% ============================================
+% Data model
+% ============================================
+
+% Status: draft
+% Scope: the sample's Data Model: each table and its purpose.
+% Sources: backend/app/models.py.
+\section{Data model}\label{sec:data-model}
+
+The tables are SQLAlchemy models over SQLite, in \code{models.py} under \code{backend/app}:
+
+\begin{itemize}
+  \item \code{Profile}(name, email, phone, password\_hash, role, confirmed\_at,
+    created\_at)
+  \item \code{ConfirmationToken}(profile, token\_hash, expires\_at)
+  \item \code{SignInSession}(profile, token\_hash, created\_at, expires\_at)
+  \item \code{FailedAttempt}(kind, client\_address, occurred\_at), for throttling
+  \item \code{ClassSession}(start, length\_minutes, price\_cents, created\_by)
+  \item \code{SessionNotice}(kind, session, start, length\_minutes, price\_cents): the
+    queue of created and deleted notices
+  \item \code{SessionDeletion}(start, length\_minutes, price\_cents, created\_by,
+    deleted\_by, deleted\_at): the log of deletions
+  \item \code{CheckIn}(profile, session, checked\_in\_at, price\_cents, paid\_at)
+  \item \code{Outbox}(to, subject, body, created\_at): emails, written instead of sent
+\end{itemize}
+
+Amounts are whole cents in Canadian dollars, and tokens are stored only as hashes.
+
+% ============================================
+% Core features
+% ============================================
+
+% Status: draft
+% Scope: the sample's Core Features and Implementation Details: one subsection per
+%   merged feature, giving the rule, where it lives and why.
+% Sources: docs/decisions.md, features/, backend/app/.
+\section{Core features and implementation details}\label{sec:features}
+
+The use cases leave much open: who may become a Coach, how a session is paid, what a
+check-in belongs to, what a collision is. Each gap was settled as a recorded decision
+in \code{docs/decisions.md} before any code was written.
+
+\subsection{Sign-in and roles}\label{sec:features-sign-in}
+
+\begin{itemize}
+  \item \textbf{Roles:} Create Profile makes a Customer. A visitor who enters the club's
+    coach code, set on the server, becomes a Coach. The one Treasurer is created with a
+    server command. The role never comes from the request.
+  \item \textbf{Passwords:} 12 to 128 characters, following NIST SP
+    800-63B~\cite{nist80063b}; hashed with the standard library's \code{scrypt}
+    (n=$2^{14}$, r=8, p=1, a 16-byte salt) and compared in constant time.
+  \item \textbf{Sessions:} a random 256-bit token in an HttpOnly, SameSite=Strict
+    cookie, stored only as its SHA-256 hash, ending at sign-out or after 7 days.
+  \item \textbf{Throttling:} 10 failed sign-ins or wrong coach codes from one address in
+    15 minutes blocks further attempts for the rest of the 15 minutes.
+\end{itemize}
+
+\subsection{Create Profile}\label{sec:features-profile}
+
+\begin{itemize}
+  \item \textbf{Validation:} name, email, phone and password rules give the error
+    messages of alternative courses 3a and 3b.
+  \item \textbf{Confirmation:} a single-use 256-bit link, valid for 4 days. Unconfirmed
+    profiles are deleted at start-up and every hour (alternative course 5b).
+  \item \textbf{Privacy:} signing up with an address that already has a profile gets the
+    same answer and changes nothing, so sign-up does not reveal who is a member.
+\end{itemize}
+
+\subsection{Session Created and Session Deleted}\label{sec:features-sessions}
+
+\begin{itemize}
+  \item \textbf{Sessions:} a start, a length (default 60 minutes) and a price, set by the
+    Coach.
+  \item \textbf{Collisions:} the club has one venue, so any overlap collides. Overwrite
+    deletes the colliding sessions exactly as Session Deleted does, then creates the new
+    one, in one transaction, and only when every colliding session is in the future.
+  \item \textbf{Deleting:} all or nothing, up to 100 sessions. If any selected session has
+    started or is gone when the Coach confirms, nothing is deleted and the Coach is told
+    which.
+  \item \textbf{Notices:} creating or deleting a session queues a notice. Deleting a
+    session whose created notice was never sent drops that notice instead, as no member
+    heard of it.
+\end{itemize}
+
+\begin{table*}[b]
+\caption{The AI agents that built CM and what each does.}
+\label{tab:agents}
+\small
+\begin{tabular}{p{0.13\textwidth}p{0.25\textwidth}p{0.55\textwidth}}
+\toprule
+Agent & Model & Function \\
+\midrule
+Architect & Claude Fable, in Claude Code & Turns the user stories into Gherkin feature
+  files and design decisions, splits work into beads, and briefs reviews. Never edits
+  code. \\
+Mayor & Claude & Dispatches approved beads to polecats and keeps work moving. \\
+Polecat & Claude Sonnet & Builds one bead at a time on its own branch: code, tests and
+  docs. \\
+Refinery & Claude Sonnet & Publishes a polecat's branch and opens or updates the pull
+  request. \\
+Witness & Claude Haiku & Watches the polecats and refinery and reports stuck work. \\
+Deacon & Claude Sonnet & City-wide health patrol. \\
+Reviewer & Claude Mythos & Reviews pull requests and reports findings. \\
+\bottomrule
+\end{tabular}
+\bigskip
+\caption{Merged pull requests.}
+\label{tab:prs}
+\small
+\begin{tabular}{rp{0.45\textwidth}lr}
+\toprule
+PR & Change & Merged & Lines \\
+\midrule
+\#1 & Scaffold (React, FastAPI, SQLite, Docker) & 2026-11-25 & +5395 \\
+\#2 & Sign-in, roles, Treasurer command & 2026-11-26 & +1085 \\
+\#3 & Create Session & 2026-11-26 & +1041 \\
+\#4 & Delete Session & 2026-11-30 & +667 \\
+\#5 & Create Profile & 2026-11-30 & +723 \\
+\#6 & Check In & 2026-11-30 & +658 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Check In}\label{sec:features-check-in}
+
+\begin{itemize}
+  \item \textbf{Window:} a check-in is to the session in progress, from 15 minutes before
+    its start to its end; with none, it is refused with a message.
+  \item \textbf{Money:} a Customer's check-in owes that session's price; a Coach's costs
+    nothing. One check-in per member per session, enforced even under concurrent
+    requests.
+\end{itemize}
+
+% ============================================
+% Build, run and deployment
+% ============================================
+
+% Status: draft
+% Scope: the sample's Build, Run and Deployment: dependencies, how to run, and the checks.
+% Sources: README.md, Dockerfile, .github/workflows/ci.yml.
+\section{Build, run and deployment}\label{sec:build}
+
+\begin{itemize}
+  \item \textbf{Dependencies:} \code{backend/pyproject.toml} with \code{uv.lock}, and
+    \code{frontend/package.json} with \code{package-lock.json}.
+  \item \textbf{Run:} \code{docker build -t cps845-cm .}, then
+    \code{docker run --rm -p 8000:8000 -v cm-data:/data cps845-cm}, and open
+    \code{http://localhost:8000}.
+  \item \textbf{Image:} a multi-stage build compiles the frontend, then copies it into a
+    slim Python image that runs as an unprivileged user and keeps the database in a
+    volume.
+  \item \textbf{Checks:} every pull request runs lint, type check, tests and build for the
+    frontend, and Ruff and pytest for the backend.
+\end{itemize}
+
+% ============================================
+% Implementation of generative AI
+% ============================================
+
+% Status: draft
+% Scope: the sample's Implementation of Generative AI: which AI tools, why, and how they
+%   were used, step by step from the use cases to merged code. Add one real exchange
+%   (a use case and the feature file it became) as a listing, as the sample quotes
+%   ChatGPT.
+% Sources: README.md (AI tooling), docs/decisions.md, features/, the pull requests.
+\section{Implementation of generative AI}\label{sec:ai}
+
+Unlike a single chat assistant, CM was built by a team of AI agents running in Gas
+City~\cite{gascitypacks}, a multi-agent orchestration system for coding agents. Each
+agent has one role (Table~\ref{tab:agents}). The author's part was to direct the work,
+make every design decision, approve the specifications, review every pull request and
+merge it. No agent can merge.
+
+A change flows as follows:
+
+\begin{enumerate}
+  \item \textbf{Decide.} The architect reads a use case, lists what it leaves open, and
+    proposes options with a recommendation. The author decides, and the decision is
+    recorded in \code{docs/decisions.md}.
+  \item \textbf{Specify.} The architect writes the use case as a Gherkin feature file,
+    covering the normal course, each alternative course, and abuse cases such as replayed
+    requests and forged roles. The author approves it.
+  \item \textbf{Build.} The approved work becomes a bead (a work item). A polecat builds
+    it on its own branch, with one test named after each scenario.
+  \item \textbf{Publish and review.} The refinery opens the pull request; Claude Mythos reviews
+    it; the author reviews it and merges.
+\end{enumerate}
+
+Binding every scenario to a test made the specification checkable: a script lists any
+scenario with no test of the same title. The five merged features have 63 scenarios and
+58 backend tests (counted by matching \code{Scenario} lines and \code{def test\_}
+functions; some outline scenarios are bound to frontend tests).
+
+Table~\ref{tab:prs} lists the merged pull requests. About a third of each is the feature
+file and test scaffolding.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{report}
+
+\end{document}
