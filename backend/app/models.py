@@ -121,6 +121,17 @@ class CheckIn(Base):
     paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+class Payment(Base):
+    """A settled payment by a Customer, added to the club's funds."""
+
+    __tablename__ = "payments"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    profile_id: Mapped[int] = mapped_column(ForeignKey("profiles.id"))
+    amount_cents: Mapped[int] = mapped_column(Integer)
+    paid_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class SessionDeletion(Base):
     """A log entry for a deleted session, naming who deleted it and when."""
 
