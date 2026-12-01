@@ -144,6 +144,16 @@ class Withdrawal(Base):
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class UnpaidWarning(Base):
+    """When a Customer was last warned about unpaid sessions."""
+
+    __tablename__ = "unpaid_warnings"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    profile_id: Mapped[int] = mapped_column(ForeignKey("profiles.id"), unique=True)
+    warned_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class SessionDeletion(Base):
     """A log entry for a deleted session, naming who deleted it and when."""
 

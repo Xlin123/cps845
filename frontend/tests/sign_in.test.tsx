@@ -47,6 +47,7 @@ describe('Sign In', () => {
     mockFetchSequence([
       { status: 401, body: { detail: 'Not signed in' } },
       { status: 200, body: { role: 'treasurer', landing: 'club_finances' } },
+      { status: 200, body: { funds: 100.0 } },
     ])
 
     render(<App />)
@@ -61,5 +62,6 @@ describe('Sign In', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
 
     await screen.findByRole('heading', { name: 'Club Finances' })
+    await screen.findByText('Funds: 100.00')
   })
 })

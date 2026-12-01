@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { checkIn, fetchSessionsAttended } from '../api'
 import CreateSession from './CreateSession'
 import DeleteSession from './DeleteSession'
+import UnpaidSessions from './UnpaidSessions'
 
 type Props = { role: string; onSignOut: () => void }
 
 function MainMenu({ role, onSignOut }: Props) {
   const [creatingSession, setCreatingSession] = useState(false)
   const [deletingSession, setDeletingSession] = useState(false)
+  const [viewingUnpaidSessions, setViewingUnpaidSessions] = useState(false)
   const [sessionsAttended, setSessionsAttended] = useState<number | null>(null)
   const [message, setMessage] = useState<string | null>(null)
 
@@ -40,6 +42,10 @@ function MainMenu({ role, onSignOut }: Props) {
     return <DeleteSession onDone={() => setDeletingSession(false)} />
   }
 
+  if (viewingUnpaidSessions) {
+    return <UnpaidSessions onDone={() => setViewingUnpaidSessions(false)} />
+  }
+
   return (
     <section>
       <h2>Main menu</h2>
@@ -49,6 +55,9 @@ function MainMenu({ role, onSignOut }: Props) {
           <button onClick={() => setCreatingSession(true)}>Create Session</button>
           <button onClick={() => setDeletingSession(true)}>Delete Session</button>
         </>
+      )}
+      {role === 'customer' && (
+        <button onClick={() => setViewingUnpaidSessions(true)}>Unpaid Sessions</button>
       )}
       <button onClick={handleCheckIn}>Check In</button>
       {message && <p role="alert">{message}</p>}

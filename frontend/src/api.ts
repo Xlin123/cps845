@@ -98,6 +98,30 @@ export async function checkIn(): Promise<CheckInResult> {
   return { price: body.price, sessionsAttended: body.sessions_attended }
 }
 
+export type UnpaidSession = { date: string; cost: number }
+export type UnpaidSessionsSummary = { sessions: UnpaidSession[]; total: number; message: string | null }
+export type PayResult = UnpaidSessionsSummary & { paid: boolean }
+
+export async function fetchUnpaidSessions(): Promise<UnpaidSessionsSummary> {
+  const response = await fetch(`${BASE}/payments/unpaid`, { credentials: 'include' })
+  if (!response.ok) throw new Error('Could not load unpaid sessions')
+  return response.json()
+}
+
+export async function payUnpaidSessions(total: number): Promise<PayResult> {
+  const response = await fetch(`${BASE}/payments/pay`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ total }),
+  })
+  if (!response.ok) {
+    const body = await response.json()
+    throw new Error(body.detail ?? 'Could not pay')
+  }
+  return response.json()
+}
+
 export type UpcomingSession = { id: number; start: string; lengthMinutes: number; price: number }
 
 export async function fetchUpcomingSessions(): Promise<UpcomingSession[]> {
@@ -150,6 +174,27 @@ export async function lowerFunds(
   }
   const body = await response.json()
   return { withdrawn: body.withdrawn, funds: body.funds, message: body.message ?? null }
+}
+
+export type UnpaidWarningCustomer = { email: string; name: string; owed: number }
+
+export type UnpaidWarnings = { customers: UnpaidWarningCustomer[]; message: string | null }
+
+export async function fetchUnpaidWarnings(): Promise<UnpaidWarnings> {
+  const response = await fetch(`${BASE}/notifications/unpaid-warnings`, { credentials: 'include' })
+  if (!response.ok) throw new Error('Could not load the unpaid list')
+  return response.json()
+}
+
+export async function sendUnpaidWarnings(): Promise<void> {
+  const response = await fetch(`${BASE}/notifications/unpaid-warnings/send`, {
+    method: 'POST',
+    credentials: 'include',
+  })
+  if (!response.ok) {
+    const body = await response.json()
+    throw new Error(body.detail ?? 'Could not send warnings')
+  }
 }
 
 export async function deleteSessions(sessionIds: number[]): Promise<void> {
