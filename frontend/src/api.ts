@@ -112,6 +112,46 @@ export async function fetchUpcomingSessions(): Promise<UpcomingSession[]> {
   }))
 }
 
+export async function fetchFunds(): Promise<number> {
+  const response = await fetch(`${BASE}/finances`, { credentials: 'include' })
+  if (!response.ok) throw new Error('Could not load the club funds')
+  const body = await response.json()
+  return body.funds
+}
+
+export type MemberBalance = { name: string; owed: number }
+
+export async function fetchMemberBalances(): Promise<{
+  balances: MemberBalance[]
+  message: string | null
+}> {
+  const response = await fetch(`${BASE}/finances/balances`, { credentials: 'include' })
+  if (!response.ok) throw new Error('Could not load member balances')
+  const body = await response.json()
+  return { balances: body.balances, message: body.message ?? null }
+}
+
+export type LowerFundsResult = { withdrawn: boolean; funds: number; message: string | null }
+
+export async function lowerFunds(
+  amount: string,
+  note: string,
+  fundsSeen: number,
+): Promise<LowerFundsResult> {
+  const response = await fetch(`${BASE}/finances/withdraw`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ amount, note: note || null, funds_seen: fundsSeen }),
+  })
+  if (!response.ok) {
+    const body = await response.json()
+    throw new Error(body.detail ?? 'Could not lower the funds')
+  }
+  const body = await response.json()
+  return { withdrawn: body.withdrawn, funds: body.funds, message: body.message ?? null }
+}
+
 export async function deleteSessions(sessionIds: number[]): Promise<void> {
   const response = await fetch(`${BASE}/sessions`, {
     method: 'DELETE',
