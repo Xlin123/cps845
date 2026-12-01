@@ -1,21 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../src/App'
-
-function mockFetchSequence(responses: Array<{ status: number; body: unknown }>) {
-  let call = 0
-  const fetchMock = vi.fn(async () => {
-    const { status, body } = responses[Math.min(call, responses.length - 1)]
-    call += 1
-    return {
-      ok: status < 400,
-      status,
-      json: async () => body,
-    } as Response
-  })
-  vi.stubGlobal('fetch', fetchMock)
-  return fetchMock
-}
+import { mockFetchSequence } from './mock_fetch'
 
 async function signInAsCoach() {
   const fetchMock = mockFetchSequence([

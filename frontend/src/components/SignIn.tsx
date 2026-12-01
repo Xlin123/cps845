@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { fetchDemoAccounts, signIn, type DemoAccounts, type SignInResult } from '../api'
 
 type Props = { onSignedIn: (result: SignInResult) => void; onCreateProfile: () => void }
@@ -8,32 +8,15 @@ function SignIn({ onSignedIn, onCreateProfile }: Props) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [demoAccounts, setDemoAccounts] = useState<DemoAccounts | null>(null)
-  const demoFetchTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    // Deferred so this optional fetch never blocks or races the sign-in form's own calls.
-    demoFetchTimer.current = setTimeout(() => {
-      fetchDemoAccounts()
-        .then(setDemoAccounts)
-        .catch(() => setDemoAccounts(null))
-    }, 0)
-    return () => {
-      if (demoFetchTimer.current !== null) clearTimeout(demoFetchTimer.current)
-    }
+    fetchDemoAccounts()
+      .then(setDemoAccounts)
+      .catch(() => setDemoAccounts(null))
   }, [])
-
-  // Cancelled synchronously, before the demo-accounts fetch's deferred timer can
-  // fire, so it never lands between a sign-in request and that screen's own fetch.
-  function cancelPendingDemoFetch() {
-    if (demoFetchTimer.current !== null) {
-      clearTimeout(demoFetchTimer.current)
-      demoFetchTimer.current = null
-    }
-  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    cancelPendingDemoFetch()
     setError(null)
     try {
       const result = await signIn(email, password)
@@ -45,7 +28,6 @@ function SignIn({ onSignedIn, onCreateProfile }: Props) {
 
   async function handleDemoSignIn(demoEmail: string) {
     if (demoAccounts === null) return
-    cancelPendingDemoFetch()
     setError(null)
     try {
       const result = await signIn(demoEmail, demoAccounts.password)

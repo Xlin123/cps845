@@ -4,6 +4,9 @@ import App from '../src/App'
 
 function mockFetch(handler: (url: string, init?: RequestInit) => { status: number; body: unknown }) {
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+    if (url.endsWith('/demo/accounts')) {
+      return { ok: false, status: 404, json: async () => ({}) } as Response
+    }
     const { status, body } = handler(url, init)
     return {
       ok: status < 400,
