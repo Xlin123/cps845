@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from sqlalchemy.orm import Session as DbSession
 
 from app.clock import Clock
-from app.models import CheckIn, ClassSession, Payment
+from app.models import CheckIn, ClassSession, Payment, Withdrawal
 from app.sessions import as_aware
 
 
@@ -85,4 +85,6 @@ def pay(db: DbSession, *, profile_id: int, total_cents: int, clock: Clock) -> Un
 
 
 def club_funds_cents(db: DbSession) -> int:
-    return sum(amount for (amount,) in db.query(Payment.amount_cents).all())
+    paid = sum(amount for (amount,) in db.query(Payment.amount_cents).all())
+    withdrawn = sum(amount for (amount,) in db.query(Withdrawal.amount_cents).all())
+    return paid - withdrawn

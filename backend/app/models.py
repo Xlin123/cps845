@@ -132,6 +132,18 @@ class Payment(Base):
     paid_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class Withdrawal(Base):
+    """A withdrawal from the club's funds, recorded by the Treasurer."""
+
+    __tablename__ = "withdrawals"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    amount_cents: Mapped[int] = mapped_column(Integer)
+    note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    by: Mapped[int] = mapped_column(ForeignKey("profiles.id"))
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class UnpaidWarning(Base):
     """When a Customer was last warned about unpaid sessions."""
 

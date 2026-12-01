@@ -21,6 +21,7 @@ async function signInAsTreasurer(unpaidWarningsBody: unknown) {
   const fetchMock = mockFetchSequence([
     { status: 401, body: { detail: 'Not signed in' } },
     { status: 200, body: { role: 'treasurer', landing: 'club_finances' } },
+    { status: 200, body: { funds: 100.0 } },
     { status: 200, body: unpaidWarningsBody },
   ])
 
@@ -56,6 +57,9 @@ describe('Sessions not paid', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
 
     await screen.findByRole('heading', { name: 'Club Finances' })
+    expect(screen.getByText('Funds: 100.00')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Member Balances' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Lower Funds' })).toBeInTheDocument()
     expect(fetchMock.mock.calls.length).toBe(callsBeforeBack)
   })
 

@@ -12,6 +12,7 @@ from app.db import SessionLocal, init_db
 from app.profiles import sweep_pending_profiles
 from app.routers.auth import router as auth_router
 from app.routers.check_ins import router as check_ins_router
+from app.routers.finances import router as finances_router
 from app.routers.notifications import router as notifications_router
 from app.routers.payments import router as payments_router
 from app.routers.profiles import router as profiles_router
@@ -52,6 +53,7 @@ app.include_router(profiles_router)
 app.include_router(sessions_router)
 app.include_router(check_ins_router)
 app.include_router(payments_router)
+app.include_router(finances_router)
 app.include_router(notifications_router)
 
 
