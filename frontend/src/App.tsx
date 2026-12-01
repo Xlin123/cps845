@@ -23,27 +23,60 @@ function App() {
 
   if (window.location.pathname === '/confirm') {
     return (
-      <main>
-        <h1>CM club</h1>
-        <ConfirmProfile />
+      <main className="app-shell">
+        <div className="auth-shell">
+          <div className="card">
+            <h1>CM club</h1>
+            <ConfirmProfile />
+          </div>
+        </div>
+      </main>
+    )
+  }
+
+  if (session === undefined) {
+    return (
+      <main className="app-shell">
+        <div className="auth-shell">
+          <div className="card">
+            <h1>CM club</h1>
+          </div>
+        </div>
+      </main>
+    )
+  }
+
+  if (session === null) {
+    return (
+      <main className="app-shell">
+        <div className="auth-shell">
+          <div className="card">
+            <h1>CM club</h1>
+            {creatingProfile ? (
+              <CreateProfile onDone={() => setCreatingProfile(false)} />
+            ) : (
+              <SignIn onSignedIn={setSession} onCreateProfile={() => setCreatingProfile(true)} />
+            )}
+          </div>
+        </div>
       </main>
     )
   }
 
   return (
-    <main>
-      <h1>CM club</h1>
-      {session === undefined ? null : session === null ? (
-        creatingProfile ? (
-          <CreateProfile onDone={() => setCreatingProfile(false)} />
-        ) : (
-          <SignIn onSignedIn={setSession} onCreateProfile={() => setCreatingProfile(true)} />
-        )
-      ) : session.landing === 'club_finances' ? (
-        <ClubFinances onSignOut={handleSignOut} />
-      ) : (
-        <MainMenu role={session.role} onSignOut={handleSignOut} />
-      )}
+    <main className="app-shell">
+      <header className="topbar">
+        <h1>CM club</h1>
+        <div className="topbar-user">
+          <strong>{session.role}</strong>
+          <button className="btn-secondary" onClick={handleSignOut}>
+            Sign out
+          </button>
+        </div>
+      </header>
+      <div className="content">
+        {session.landing === 'club_finances' ? <ClubFinances /> : <MainMenu role={session.role} />}
+      </div>
     </main>
   )
 }

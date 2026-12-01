@@ -5,12 +5,11 @@ import LowerFunds from './LowerFunds'
 import NotifyMembers from './NotifyMembers'
 import SessionsNotPaid from './SessionsNotPaid'
 
-type Props = { onSignOut: () => void }
 type View = 'main' | 'balances' | 'lower' | 'warnings' | 'notify'
 
 const NO_MEMBERS_FALLBACK_MESSAGE = 'There are no members yet'
 
-function ClubFinances({ onSignOut }: Props) {
+function ClubFinances() {
   const [funds, setFunds] = useState<number | null>(null)
   const [view, setView] = useState<View>('main')
   const [balances, setBalances] = useState<MemberBalance[]>([])
@@ -62,16 +61,40 @@ function ClubFinances({ onSignOut }: Props) {
   return (
     <section>
       <h2>Club Finances</h2>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert" className="message message-error">
+          {error}
+        </p>
+      )}
       {funds !== null && <p>Funds: {funds.toFixed(2)}</p>}
-      <button onClick={handleMemberBalances}>Member Balances</button>
-      <button onClick={() => setView('lower')}>Lower Funds</button>
-      {message && <p>{message}</p>}
-      <button onClick={() => setView('warnings')}>
-        Send email warnings about sessions unpaid for
-      </button>
-      <button onClick={() => setView('notify')}>Notify Members</button>
-      <button onClick={onSignOut}>Sign out</button>
+      <div className="menu-grid">
+        <button className="menu-card" onClick={handleMemberBalances}>
+          <span className="menu-card-title">Member Balances</span>
+          <p className="menu-card-description" aria-hidden="true">
+            See each member&apos;s balance.
+          </p>
+        </button>
+        <button className="menu-card" onClick={() => setView('lower')}>
+          <span className="menu-card-title">Lower Funds</span>
+          <p className="menu-card-description" aria-hidden="true">
+            Spend from the club&apos;s funds.
+          </p>
+        </button>
+        <button className="menu-card" onClick={() => setView('warnings')}>
+          <span className="menu-card-title">Send email warnings about sessions unpaid for</span>
+        </button>
+        <button className="menu-card" onClick={() => setView('notify')}>
+          <span className="menu-card-title">Notify Members</span>
+          <p className="menu-card-description" aria-hidden="true">
+            Send queued session and payment notices to members.
+          </p>
+        </button>
+      </div>
+      {message && (
+        <p role="alert" className="message message-error">
+          {message}
+        </p>
+      )}
     </section>
   )
 }

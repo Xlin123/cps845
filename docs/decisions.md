@@ -153,3 +153,16 @@ Decision (human, by approving the feature files): as follows.
 9. Deleting sessions. Deleting is all or nothing: if any selected session
    has started or no longer exists when the Coach confirms, nothing is
    deleted and the Coach is told which. At most 100 sessions per delete.
+
+## 2026-11-30: The app's look (human)
+
+Context: the frontend still uses the Vite starter stylesheet.
+
+Decision: a clean club dashboard in plain CSS, with no new dependency: a
+top bar with the club name, the signed-in member's name and role, and Sign
+out; each role's menu as a grid of cards; one style for forms, tables,
+buttons, messages and errors; one calm accent colour; light and dark
+themes; readable on a phone.
+
+Consequences: screens keep their behaviour and their tests; only markup
+classes and styles change. Screens added later use the same classes.

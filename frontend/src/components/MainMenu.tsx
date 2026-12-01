@@ -5,15 +5,16 @@ import DeleteSession from './DeleteSession'
 import NotifyMembers from './NotifyMembers'
 import UnpaidSessions from './UnpaidSessions'
 
-type Props = { role: string; onSignOut: () => void }
+type Props = { role: string }
+type Message = { text: string; kind: 'success' | 'error' }
 
-function MainMenu({ role, onSignOut }: Props) {
+function MainMenu({ role }: Props) {
   const [creatingSession, setCreatingSession] = useState(false)
   const [deletingSession, setDeletingSession] = useState(false)
   const [viewingUnpaidSessions, setViewingUnpaidSessions] = useState(false)
   const [notifyingMembers, setNotifyingMembers] = useState(false)
   const [sessionsAttended, setSessionsAttended] = useState<number | null>(null)
-  const [message, setMessage] = useState<string | null>(null)
+  const [message, setMessage] = useState<Message | null>(null)
 
   useEffect(() => {
     fetchSessionsAttended()
@@ -26,13 +27,15 @@ function MainMenu({ role, onSignOut }: Props) {
     try {
       const result = await checkIn()
       setSessionsAttended(result.sessionsAttended)
-      setMessage(
-        result.price > 0
-          ? `Checked in. You owe ${result.price.toFixed(2)} for this session.`
-          : 'Checked in.',
-      )
+      setMessage({
+        text:
+          result.price > 0
+            ? `Checked in. You owe ${result.price.toFixed(2)} for this session.`
+            : 'Checked in.',
+        kind: 'success',
+      })
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'Could not check in')
+      setMessage({ text: err instanceof Error ? err.message : 'Could not check in', kind: 'error' })
     }
   }
 
@@ -56,19 +59,49 @@ function MainMenu({ role, onSignOut }: Props) {
     <section>
       <h2>Main menu</h2>
       {sessionsAttended !== null && <p>Sessions attended: {sessionsAttended}</p>}
-      {role === 'coach' && (
-        <>
-          <button onClick={() => setCreatingSession(true)}>Create Session</button>
-          <button onClick={() => setDeletingSession(true)}>Delete Session</button>
-        </>
+      {message && (
+        <p role="alert" className={`message message-${message.kind}`}>
+          {message.text}
+        </p>
       )}
-      {role === 'customer' && (
-        <button onClick={() => setViewingUnpaidSessions(true)}>Unpaid Sessions</button>
-      )}
-      <button onClick={() => setNotifyingMembers(true)}>Notify Members</button>
-      <button onClick={handleCheckIn}>Check In</button>
-      {message && <p role="alert">{message}</p>}
-      <button onClick={onSignOut}>Sign out</button>
+      <div className="menu-grid">
+        {role === 'coach' && (
+          <>
+            <button className="menu-card" onClick={() => setCreatingSession(true)}>
+              <span className="menu-card-title">Create Session</span>
+              <p className="menu-card-description" aria-hidden="true">
+                Schedule a new session for the club.
+              </p>
+            </button>
+            <button className="menu-card" onClick={() => setDeletingSession(true)}>
+              <span className="menu-card-title">Delete Session</span>
+              <p className="menu-card-description" aria-hidden="true">
+                Cancel one or more upcoming sessions.
+              </p>
+            </button>
+          </>
+        )}
+        {role === 'customer' && (
+          <button className="menu-card" onClick={() => setViewingUnpaidSessions(true)}>
+            <span className="menu-card-title">Unpaid Sessions</span>
+            <p className="menu-card-description" aria-hidden="true">
+              See your unpaid sessions and pay for them.
+            </p>
+          </button>
+        )}
+        <button className="menu-card" onClick={handleCheckIn}>
+          <span className="menu-card-title">Check In</span>
+          <p className="menu-card-description" aria-hidden="true">
+            Check in to the session in progress.
+          </p>
+        </button>
+        <button className="menu-card" onClick={() => setNotifyingMembers(true)}>
+          <span className="menu-card-title">Notify Members</span>
+          <p className="menu-card-description" aria-hidden="true">
+            Send queued session and payment notices to members.
+          </p>
+        </button>
+      </div>
     </section>
   )
 }
