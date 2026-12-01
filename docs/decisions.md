@@ -187,3 +187,16 @@ Decision: starting the server with `CM_DEMO=1` turns demo mode on.
 Consequences: demo accounts use `example.com` addresses, which cannot
 receive mail. The demo password is public by design; demo mode is for
 local runs only, and the README says so.
+
+## 2026-11-30: The app's look (human)
+
+Context: the frontend still uses the Vite starter stylesheet.
+
+Decision: a clean club dashboard in plain CSS, with no new dependency: a
+top bar with the club name, the signed-in member's name and role, and Sign
+out; each role's menu as a grid of cards; one style for forms, tables,
+buttons, messages and errors; one calm accent colour; light and dark
+themes; readable on a phone.
+
+Consequences: screens keep their behaviour and their tests; only markup
+classes and styles change. Screens added later use the same classes.

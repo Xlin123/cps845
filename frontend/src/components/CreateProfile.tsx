@@ -50,7 +50,9 @@ function CreateProfile({ onDone }: Props) {
       <section>
         <h2>Create a profile</h2>
         <p>{message}</p>
-        <button onClick={onDone}>Back to sign in</button>
+        <button className="btn-secondary" onClick={onDone}>
+          Back to sign in
+        </button>
       </section>
     )
   }
@@ -62,17 +64,29 @@ function CreateProfile({ onDone }: Props) {
         Name
         <input type="text" value={name} onChange={(e) => setName(e.target.value)} required />
       </label>
-      {fieldErrors.name && <p role="alert">{fieldErrors.name}</p>}
+      {fieldErrors.name && (
+        <p role="alert" className="message message-error">
+          {fieldErrors.name}
+        </p>
+      )}
       <label>
         Email address
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
       </label>
-      {fieldErrors.email && <p role="alert">{fieldErrors.email}</p>}
+      {fieldErrors.email && (
+        <p role="alert" className="message message-error">
+          {fieldErrors.email}
+        </p>
+      )}
       <label>
         Phone number
         <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required />
       </label>
-      {fieldErrors.phone && <p role="alert">{fieldErrors.phone}</p>}
+      {fieldErrors.phone && (
+        <p role="alert" className="message message-error">
+          {fieldErrors.phone}
+        </p>
+      )}
       <label>
         Password
         <input
@@ -82,17 +96,33 @@ function CreateProfile({ onDone }: Props) {
           required
         />
       </label>
-      {fieldErrors.password && <p role="alert">{fieldErrors.password}</p>}
+      {fieldErrors.password && (
+        <p role="alert" className="message message-error">
+          {fieldErrors.password}
+        </p>
+      )}
       <label>
         Coach code (optional)
         <input type="text" value={coachCode} onChange={(e) => setCoachCode(e.target.value)} />
       </label>
-      {fieldErrors.coachCode && <p role="alert">{fieldErrors.coachCode}</p>}
-      <button type="submit">Create a profile</button>
-      <button type="button" onClick={onDone}>
-        Cancel
-      </button>
-      {formError && <p role="alert">{formError}</p>}
+      {fieldErrors.coachCode && (
+        <p role="alert" className="message message-error">
+          {fieldErrors.coachCode}
+        </p>
+      )}
+      <div className="form-actions">
+        <button type="submit" className="btn-primary">
+          Create a profile
+        </button>
+        <button type="button" className="btn-secondary" onClick={onDone}>
+          Cancel
+        </button>
+      </div>
+      {formError && (
+        <p role="alert" className="message message-error">
+          {formError}
+        </p>
+      )}
     </form>
   )
 }
