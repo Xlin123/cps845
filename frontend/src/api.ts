@@ -237,6 +237,28 @@ export async function sendUnpaidWarnings(): Promise<void> {
   }
 }
 
+export type SendNoticesResult = { message: string | null }
+
+async function sendSessionNotices(kind: 'created' | 'deleted'): Promise<SendNoticesResult> {
+  const response = await fetch(`${BASE}/notifications/session-notices/${kind}/send`, {
+    method: 'POST',
+    credentials: 'include',
+  })
+  const body = await response.json()
+  if (!response.ok) {
+    throw new Error(body.detail ?? 'Could not send notices')
+  }
+  return { message: body.message ?? null }
+}
+
+export function sendSessionCreatedNotices(): Promise<SendNoticesResult> {
+  return sendSessionNotices('created')
+}
+
+export function sendSessionDeletedNotices(): Promise<SendNoticesResult> {
+  return sendSessionNotices('deleted')
+}
+
 export async function deleteSessions(sessionIds: number[]): Promise<void> {
   const response = await fetch(`${BASE}/sessions`, {
     method: 'DELETE',
