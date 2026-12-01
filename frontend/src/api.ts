@@ -98,6 +98,30 @@ export async function checkIn(): Promise<CheckInResult> {
   return { price: body.price, sessionsAttended: body.sessions_attended }
 }
 
+export type UnpaidSession = { date: string; cost: number }
+export type UnpaidSessionsSummary = { sessions: UnpaidSession[]; total: number; message: string | null }
+export type PayResult = UnpaidSessionsSummary & { paid: boolean }
+
+export async function fetchUnpaidSessions(): Promise<UnpaidSessionsSummary> {
+  const response = await fetch(`${BASE}/payments/unpaid`, { credentials: 'include' })
+  if (!response.ok) throw new Error('Could not load unpaid sessions')
+  return response.json()
+}
+
+export async function payUnpaidSessions(total: number): Promise<PayResult> {
+  const response = await fetch(`${BASE}/payments/pay`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ total }),
+  })
+  if (!response.ok) {
+    const body = await response.json()
+    throw new Error(body.detail ?? 'Could not pay')
+  }
+  return response.json()
+}
+
 export type UpcomingSession = { id: number; start: string; lengthMinutes: number; price: number }
 
 export async function fetchUpcomingSessions(): Promise<UpcomingSession[]> {
