@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { signIn, type SignInResult } from '../api'
 
-type Props = { onSignedIn: (result: SignInResult) => void }
+type Props = { onSignedIn: (result: SignInResult) => void; onCreateProfile: () => void }
 
-function SignIn({ onSignedIn }: Props) {
+function SignIn({ onSignedIn, onCreateProfile }: Props) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -37,6 +37,9 @@ function SignIn({ onSignedIn }: Props) {
       </label>
       <button type="submit">Sign in</button>
       {error && <p role="alert">{error}</p>}
+      <button type="button" onClick={onCreateProfile}>
+        Create a profile
+      </button>
     </form>
   )
 }

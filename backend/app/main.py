@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from datetime import timedelta
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.clock import SystemClock
@@ -65,4 +66,10 @@ def health() -> dict[str, str]:
 # The built frontend is copied here in the container image; the directory is
 # absent in local dev, so mounting it is skipped outside the image.
 if os.path.isdir(FRONTEND_DIST):
+
+    @app.get("/confirm", include_in_schema=False)
+    def confirm_page() -> FileResponse:
+        """The confirmation email's link; StaticFiles only serves index.html at the root."""
+        return FileResponse(os.path.join(FRONTEND_DIST, "index.html"))
+
     app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")

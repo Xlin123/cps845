@@ -27,6 +27,46 @@ export async function signOut(): Promise<void> {
   await fetch(`${BASE}/auth/sign-out`, { method: 'POST', credentials: 'include' })
 }
 
+export type SignUpFields = {
+  name: string
+  email: string
+  phone?: string
+  password: string
+  coachCode?: string
+}
+
+export async function signUp(fields: SignUpFields): Promise<string> {
+  const response = await fetch(`${BASE}/profiles/sign-up`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: fields.name,
+      email: fields.email,
+      phone: fields.phone || null,
+      password: fields.password,
+      coach_code: fields.coachCode || null,
+    }),
+  })
+  const body = await response.json()
+  if (!response.ok) {
+    throw new Error(body.detail ?? 'Could not create the profile')
+  }
+  return body.message
+}
+
+export async function confirmProfile(token: string): Promise<string> {
+  const response = await fetch(`${BASE}/profiles/confirm`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token }),
+  })
+  const body = await response.json()
+  if (!response.ok) {
+    throw new Error(body.detail ?? 'Could not confirm your profile')
+  }
+  return body.message
+}
+
 export type CreateSessionFields = {
   date: string
   startTime: string
