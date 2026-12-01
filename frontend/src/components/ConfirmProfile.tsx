@@ -21,7 +21,11 @@ function ConfirmProfile() {
           <a href="/">Sign in</a>
         </>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert" className="message message-error">
+          {error}
+        </p>
+      )}
     </section>
   )
 }

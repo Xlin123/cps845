@@ -72,13 +72,21 @@ function CreateSession({ onDone }: Props) {
         Price
         <input type="number" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} required />
       </label>
-      <button type="submit">Create</button>
-      <button type="button" onClick={onDone}>
-        Cancel
-      </button>
-      {error && <p role="alert">{error}</p>}
+      <div className="form-actions">
+        <button type="submit" className="btn-primary">
+          Create
+        </button>
+        <button type="button" className="btn-secondary" onClick={onDone}>
+          Cancel
+        </button>
+      </div>
+      {error && (
+        <p role="alert" className="message message-error">
+          {error}
+        </p>
+      )}
       {collisions && canOverwrite && (
-        <button type="button" onClick={handleOverwrite}>
+        <button type="button" className="btn-danger" onClick={handleOverwrite}>
           Overwrite
         </button>
       )}

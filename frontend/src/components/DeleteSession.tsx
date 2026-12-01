@@ -35,7 +35,11 @@ function DeleteSession({ onDone }: Props) {
   }
 
   if (sessions === null) {
-    return error ? <p role="alert">{error}</p> : null
+    return error ? (
+      <p role="alert" className="message message-error">
+        {error}
+      </p>
+    ) : null
   }
 
   const selectedSessions = sessions.filter((s) => selected.has(s.id))
@@ -50,8 +54,14 @@ function DeleteSession({ onDone }: Props) {
             <li key={s.id}>{s.start}</li>
           ))}
         </ul>
-        <button onClick={confirmYes}>Yes</button>
-        <button onClick={onDone}>No</button>
+        <div className="form-actions">
+          <button className="btn-danger" onClick={confirmYes}>
+            Yes
+          </button>
+          <button className="btn-secondary" onClick={onDone}>
+            No
+          </button>
+        </div>
       </section>
     )
   }
@@ -59,7 +69,11 @@ function DeleteSession({ onDone }: Props) {
   return (
     <section>
       <h2>Delete Session</h2>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert" className="message message-error">
+          {error}
+        </p>
+      )}
       <table>
         <tbody>
           {sessions.map((s) => (
@@ -78,10 +92,14 @@ function DeleteSession({ onDone }: Props) {
           ))}
         </tbody>
       </table>
-      <button disabled={selected.size === 0} onClick={() => setConfirming(true)}>
-        Delete
-      </button>
-      <button onClick={onDone}>Cancel</button>
+      <div className="form-actions">
+        <button className="btn-danger" disabled={selected.size === 0} onClick={() => setConfirming(true)}>
+          Delete
+        </button>
+        <button className="btn-secondary" onClick={onDone}>
+          Cancel
+        </button>
+      </div>
     </section>
   )
 }

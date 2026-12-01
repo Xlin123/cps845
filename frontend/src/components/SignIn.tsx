@@ -35,11 +35,19 @@ function SignIn({ onSignedIn, onCreateProfile }: Props) {
           required
         />
       </label>
-      <button type="submit">Sign in</button>
-      {error && <p role="alert">{error}</p>}
-      <button type="button" onClick={onCreateProfile}>
-        Create a profile
-      </button>
+      <div className="form-actions">
+        <button type="submit" className="btn-primary">
+          Sign in
+        </button>
+        <button type="button" className="btn-secondary" onClick={onCreateProfile}>
+          Create a profile
+        </button>
+      </div>
+      {error && (
+        <p role="alert" className="message message-error">
+          {error}
+        </p>
+      )}
     </form>
   )
 }
