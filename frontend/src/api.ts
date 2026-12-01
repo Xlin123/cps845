@@ -136,6 +136,27 @@ export async function fetchUpcomingSessions(): Promise<UpcomingSession[]> {
   }))
 }
 
+export type UnpaidWarningCustomer = { email: string; name: string; owed: number }
+
+export type UnpaidWarnings = { customers: UnpaidWarningCustomer[]; message: string | null }
+
+export async function fetchUnpaidWarnings(): Promise<UnpaidWarnings> {
+  const response = await fetch(`${BASE}/notifications/unpaid-warnings`, { credentials: 'include' })
+  if (!response.ok) throw new Error('Could not load the unpaid list')
+  return response.json()
+}
+
+export async function sendUnpaidWarnings(): Promise<void> {
+  const response = await fetch(`${BASE}/notifications/unpaid-warnings/send`, {
+    method: 'POST',
+    credentials: 'include',
+  })
+  if (!response.ok) {
+    const body = await response.json()
+    throw new Error(body.detail ?? 'Could not send warnings')
+  }
+}
+
 export async function deleteSessions(sessionIds: number[]): Promise<void> {
   const response = await fetch(`${BASE}/sessions`, {
     method: 'DELETE',
