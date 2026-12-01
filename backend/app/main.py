@@ -10,9 +10,11 @@ from fastapi.staticfiles import StaticFiles
 
 from app.clock import SystemClock
 from app.db import SessionLocal, init_db
+from app.demo import demo_mode_enabled, seed_demo_data
 from app.profiles import sweep_pending_profiles
 from app.routers.auth import router as auth_router
 from app.routers.check_ins import router as check_ins_router
+from app.routers.demo import router as demo_router
 from app.routers.finances import router as finances_router
 from app.routers.notifications import router as notifications_router
 from app.routers.payments import router as payments_router
@@ -31,6 +33,14 @@ def _sweep_once() -> None:
         db.close()
 
 
+def _seed_demo_once() -> None:
+    db = SessionLocal()
+    try:
+        seed_demo_data(db, clock=SystemClock())
+    finally:
+        db.close()
+
+
 async def _sweep_hourly() -> None:
     while True:
         await asyncio.sleep(SWEEP_INTERVAL.total_seconds())
@@ -40,6 +50,8 @@ async def _sweep_hourly() -> None:
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     init_db()
+    if demo_mode_enabled():
+        _seed_demo_once()
     _sweep_once()
     task = asyncio.create_task(_sweep_hourly())
     try:
@@ -54,6 +66,7 @@ app.include_router(profiles_router)
 app.include_router(sessions_router)
 app.include_router(check_ins_router)
 app.include_router(payments_router)
+app.include_router(demo_router)
 app.include_router(finances_router)
 app.include_router(notifications_router)
 

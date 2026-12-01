@@ -26,6 +26,16 @@ docker run --rm -p 8000:8000 -v cm-data:/data cps845-cm
 
 Then open http://localhost:8000.
 
+To try it without signing up, run in demo mode: into an empty database
+only, it seeds a Treasurer, two Coaches and three Customers with one
+shared, published password, and the sign-in screen offers one-click
+buttons for each. This is for local runs only, since the password is
+public.
+
+```sh
+docker run --rm -p 8000:8000 -v cm-demo-data:/data -e CM_DEMO=1 cps845-cm
+```
+
 ## AI tooling
 
 This project was built with AI agents, as the course requires. Xavier Lin

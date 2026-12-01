@@ -67,6 +67,18 @@ export async function confirmProfile(token: string): Promise<string> {
   return body.message
 }
 
+export type DemoAccount = { role: string; name: string; email: string }
+export type DemoAccounts = { password: string; accounts: DemoAccount[] }
+
+export async function fetchDemoAccounts(): Promise<DemoAccounts | null> {
+  const response = await fetch(`${BASE}/demo/accounts`, { credentials: 'include' })
+  if (response.status === 404) return null
+  if (!response.ok) return null
+  const body = await response.json()
+  if (!Array.isArray(body?.accounts) || typeof body?.password !== 'string') return null
+  return body
+}
+
 export type CreateSessionFields = {
   date: string
   startTime: string

@@ -154,6 +154,40 @@ Decision (human, by approving the feature files): as follows.
    has started or no longer exists when the Coach confirms, nothing is
    deleted and the Coach is told which. At most 100 sessions per delete.
 
+## 2026-11-30: Demo mode with one-click sign-in (human)
+
+Context: trying the app means signing up, reading a confirmation link from
+the server log, creating the Treasurer from the command line, and creating
+sessions before anyone can check in. That is too slow for a demo or a
+marker.
+
+Options considered:
+- A: a demo mode, off by default, that seeds sample accounts and data and
+  shows sign-in buttons. (Chosen.)
+- B: buttons that only type the details in. Rejected: same accounts and
+  flag needed, one more click.
+- C: always seed and show the buttons. Rejected: anyone running the image
+  could sign in as the Treasurer with a published password.
+
+Decision: starting the server with `CM_DEMO=1` turns demo mode on.
+
+1. Seeding. At start-up, into an empty database only, the server creates
+   a Treasurer, two Coaches and three Customers, all confirmed, with one
+   shared demo password; a session in progress, two past sessions with
+   unpaid check-ins, and two future sessions. A database that already has
+   any profile is left untouched, and the server logs that it skipped
+   seeding.
+2. Sign-in. `GET /api/demo/accounts` lists the demo accounts (role, name,
+   email) and the demo password. The sign-in screen shows one "Sign in as"
+   button per account, which signs in through the normal sign-in, so there
+   is no second way in.
+3. Off by default. Without `CM_DEMO=1`, nothing is seeded,
+   `GET /api/demo/accounts` answers 404 and no buttons are shown.
+
+Consequences: demo accounts use `example.com` addresses, which cannot
+receive mail. The demo password is public by design; demo mode is for
+local runs only, and the README says so.
+
 ## 2026-11-30: The app's look (human)
 
 Context: the frontend still uses the Vite starter stylesheet.
