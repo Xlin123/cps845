@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { fetchFunds, fetchMemberBalances, type MemberBalance } from '../api'
 import MemberBalances from './MemberBalances'
 import LowerFunds from './LowerFunds'
+import NotifyMembers from './NotifyMembers'
 import SessionsNotPaid from './SessionsNotPaid'
 
 type Props = { onSignOut: () => void }
-type View = 'main' | 'balances' | 'lower' | 'warnings'
+type View = 'main' | 'balances' | 'lower' | 'warnings' | 'notify'
 
 const NO_MEMBERS_FALLBACK_MESSAGE = 'There are no members yet'
 
@@ -54,6 +55,10 @@ function ClubFinances({ onSignOut }: Props) {
     return <SessionsNotPaid onDone={() => backToMain()} />
   }
 
+  if (view === 'notify') {
+    return <NotifyMembers role="treasurer" onDone={() => backToMain()} />
+  }
+
   return (
     <section>
       <h2>Club Finances</h2>
@@ -65,6 +70,7 @@ function ClubFinances({ onSignOut }: Props) {
       <button onClick={() => setView('warnings')}>
         Send email warnings about sessions unpaid for
       </button>
+      <button onClick={() => setView('notify')}>Notify Members</button>
       <button onClick={onSignOut}>Sign out</button>
     </section>
   )

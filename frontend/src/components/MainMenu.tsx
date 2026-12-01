@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { checkIn, fetchSessionsAttended } from '../api'
 import CreateSession from './CreateSession'
 import DeleteSession from './DeleteSession'
+import NotifyMembers from './NotifyMembers'
 import UnpaidSessions from './UnpaidSessions'
 
 type Props = { role: string; onSignOut: () => void }
@@ -10,6 +11,7 @@ function MainMenu({ role, onSignOut }: Props) {
   const [creatingSession, setCreatingSession] = useState(false)
   const [deletingSession, setDeletingSession] = useState(false)
   const [viewingUnpaidSessions, setViewingUnpaidSessions] = useState(false)
+  const [notifyingMembers, setNotifyingMembers] = useState(false)
   const [sessionsAttended, setSessionsAttended] = useState<number | null>(null)
   const [message, setMessage] = useState<string | null>(null)
 
@@ -46,6 +48,10 @@ function MainMenu({ role, onSignOut }: Props) {
     return <UnpaidSessions onDone={() => setViewingUnpaidSessions(false)} />
   }
 
+  if (notifyingMembers) {
+    return <NotifyMembers role={role} onDone={() => setNotifyingMembers(false)} />
+  }
+
   return (
     <section>
       <h2>Main menu</h2>
@@ -59,6 +65,7 @@ function MainMenu({ role, onSignOut }: Props) {
       {role === 'customer' && (
         <button onClick={() => setViewingUnpaidSessions(true)}>Unpaid Sessions</button>
       )}
+      <button onClick={() => setNotifyingMembers(true)}>Notify Members</button>
       <button onClick={handleCheckIn}>Check In</button>
       {message && <p role="alert">{message}</p>}
       <button onClick={onSignOut}>Sign out</button>

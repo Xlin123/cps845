@@ -5,11 +5,17 @@ from sqlalchemy.orm import Session as DbSession
 from app.auth import require_role
 from app.clock import Clock, get_clock
 from app.db import get_db
-from app.models import Profile, Role
-from app.notifications import send_warnings, unpaid_customers
+from app.models import NoticeKind, Profile, Role
+from app.notifications import (
+    NOTHING_QUEUED_MESSAGE,
+    send_session_notices,
+    send_warnings,
+    unpaid_customers,
+)
 
 router = APIRouter(prefix="/api/notifications", tags=["notifications"])
 require_treasurer = require_role(Role.treasurer)
+require_coach = require_role(Role.coach)
 
 NOTHING_OWED_MESSAGE = "No members have unpaid sessions"
 
@@ -56,3 +62,27 @@ def send_unpaid_warnings(
         warned=[c.profile.email for c in result.warned],
         skipped=[c.profile.email for c in result.skipped],
     )
+
+
+class SendNoticesResponse(BaseModel):
+    message: str | None = None
+
+
+@router.post("/session-notices/created/send", response_model=SendNoticesResponse)
+def send_session_created_notices(
+    coach: Profile = Depends(require_coach),
+    db: DbSession = Depends(get_db),
+    clock: Clock = Depends(get_clock),
+) -> SendNoticesResponse:
+    result = send_session_notices(db, kind=NoticeKind.created, clock=clock)
+    return SendNoticesResponse(message=None if result.sent else NOTHING_QUEUED_MESSAGE)
+
+
+@router.post("/session-notices/deleted/send", response_model=SendNoticesResponse)
+def send_session_deleted_notices(
+    coach: Profile = Depends(require_coach),
+    db: DbSession = Depends(get_db),
+    clock: Clock = Depends(get_clock),
+) -> SendNoticesResponse:
+    result = send_session_notices(db, kind=NoticeKind.deleted, clock=clock)
+    return SendNoticesResponse(message=None if result.sent else NOTHING_QUEUED_MESSAGE)
