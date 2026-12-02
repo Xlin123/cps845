@@ -1,7 +1,7 @@
 [project]
 name = "cm-backend"
 version = "0.1.0"
-description = "CM club backend: FastAPI service for membership management"
+description = "Volleyball Club backend: FastAPI service for membership management"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",

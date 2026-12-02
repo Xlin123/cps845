@@ -26,7 +26,7 @@ function App() {
       <main className="app-shell">
         <div className="auth-shell">
           <div className="card">
-            <h1>CM club</h1>
+            <h1>Volleyball Club</h1>
             <ConfirmProfile />
           </div>
         </div>
@@ -39,7 +39,7 @@ function App() {
       <main className="app-shell">
         <div className="auth-shell">
           <div className="card">
-            <h1>CM club</h1>
+            <h1>Volleyball Club</h1>
           </div>
         </div>
       </main>
@@ -51,7 +51,7 @@ function App() {
       <main className="app-shell">
         <div className="auth-shell">
           <div className="card">
-            <h1>CM club</h1>
+            <h1>Volleyball Club</h1>
             {creatingProfile ? (
               <CreateProfile onDone={() => setCreatingProfile(false)} />
             ) : (
@@ -66,7 +66,7 @@ function App() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <h1>CM club</h1>
+        <h1>Volleyball Club</h1>
         <div className="topbar-user">
           <strong>{session.role}</strong>
           <button className="btn-secondary" onClick={handleSignOut}>
