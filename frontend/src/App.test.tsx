@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import App from './App'
 
 describe('App', () => {
-  it('renders the CM club heading', () => {
+  it('renders the Volleyball Club heading', () => {
     render(<App />)
-    expect(screen.getByRole('heading', { name: 'CM club' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Volleyball Club' })).toBeInTheDocument()
   })
 })

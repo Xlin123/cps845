@@ -60,7 +60,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         task.cancel()
 
 
-app = FastAPI(title="CM club API", lifespan=lifespan)
+app = FastAPI(title="Volleyball Club API", lifespan=lifespan)
 app.include_router(auth_router)
 app.include_router(profiles_router)
 app.include_router(sessions_router)

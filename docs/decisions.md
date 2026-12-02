@@ -200,3 +200,34 @@ themes; readable on a phone.
 
 Consequences: screens keep their behaviour and their tests; only markup
 classes and styles change. Screens added later use the same classes.
+
+## 2026-12-02: The club is Volleyball Club (human)
+
+Context: the app calls itself "CM club", after the course's topic code. The
+project is presented as a recreational volleyball club, so the name people
+see should say that.
+
+Options considered:
+- A: rename what people see: the top bar and sign-in heading, the browser
+  tab title, the API title, and the README heading. (Chosen.)
+- B: also rename the internal `cm` names: the `CM_*` settings, the `cm`
+  command, the container user and the image tag. Rejected for now: it
+  changes how the app is run, breaks the README and demo commands people
+  already use, and is a refactor with its own purpose, so it would be a
+  pull request of its own.
+
+Decision: the app is "Volleyball Club".
+
+1. Every "CM club" heading in the frontend reads "Volleyball Club".
+2. The browser tab title is "Volleyball Club".
+3. The API title is "Volleyball Club API", and the backend package
+   description names the club.
+4. The README heading reads "Volleyball Club: membership management
+   for a recreational volleyball club", and says once that this is the
+   course's CM topic.
+
+Consequences: `CM_DB_PATH`, `CM_COACH_CODE`, `CM_DEMO`, the `cm` command,
+the `cm` container user and the `cps845-cm` image tag stay as they are.
+Comments that name the course topic ("topic CM") in feature files and
+`docs/user-stories.md` stay, since they cite the course. Email subjects do
+not name the club today and are unchanged.

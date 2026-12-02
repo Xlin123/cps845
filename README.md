@@ -1,8 +1,9 @@
-# CM: membership management for a recreational club
+# Volleyball Club: membership management for a recreational volleyball club
 
 CPS845 Project 1, by Xavier Lin. A web app for a recreational club's
 customers, coaches and treasurer: profiles, sessions, check-ins, payments
-and notifications. The user stories are in `docs/user-stories.md`.
+and notifications. The user stories are in `docs/user-stories.md`. This is
+the course's CM topic.
 
 ## Stack
 
