@@ -231,3 +231,42 @@ the `cm` container user and the `cps845-cm` image tag stay as they are.
 Comments that name the course topic ("topic CM") in feature files and
 `docs/user-stories.md` stay, since they cite the course. Email subjects do
 not name the club today and are unchanged.
+
+## 2026-12-02: Coaches see the team on court (human)
+
+Context: a Coach has no way to see who has turned up to a practice. A
+volleyball side is six players, so a Coach wants to see at a glance
+whether the session in progress has a full team.
+
+Options considered:
+- Which session: A, the session in progress, as Check In uses (chosen);
+  B, a picker of any session. Rejected: B needs a session list screen and
+  is a second purpose.
+- More than six players: A, no cap; six circles fill and the rest are
+  listed as "+N more" (chosen); B, Check In refuses a seventh player.
+  Rejected: B changes Check In's behaviour and its feature.
+- Who fills a circle: A, Customers only (chosen); B, Customers and
+  Coaches. Rejected: a Coach is not one of the six players.
+- Updating: A, a Refresh button (chosen); B, polling. Rejected: polling
+  adds load and timing to test for little gain.
+
+Decision: the Coach's main menu has a Team card. It opens a screen that
+shows the session in progress as six circles in two rows of three, front
+row and back row.
+
+1. Each Customer checked in to the session in progress fills the next
+   circle, in the order they checked in, with the first letter of their
+   first name in it, and their first name below it. Empty circles are hollow. A line reads
+   "N of 6 checked in".
+2. With more than six Customers checked in, all six circles are filled
+   by the first six, and a line lists the rest as "+N more: names".
+3. A Coach's check-in does not fill a circle.
+4. With no session in progress, the screen says "There is no session in
+   progress right now".
+5. Refresh reloads the screen. Back returns to the main menu.
+6. Only a Coach can open it, in the frontend and in the API. The API
+   returns the session's start and end and the checked-in Customers'
+   first names in check-in order, and nothing else about them.
+
+Consequences: Check In is unchanged, and so is every other screen. The
+new endpoint is read-only, so opening the screen records nothing.

@@ -188,6 +188,16 @@ export async function fetchUpcomingSessions(): Promise<UpcomingSession[]> {
   }))
 }
 
+export type TeamView = { sessionStart: string; sessionEnd: string; players: string[] }
+
+export async function fetchTeamView(): Promise<TeamView | null> {
+  const response = await fetch(`${BASE}/team`, { credentials: 'include' })
+  if (response.status === 404) return null
+  if (!response.ok) throw new Error('Could not load the team')
+  const body = await response.json()
+  return { sessionStart: body.session_start, sessionEnd: body.session_end, players: body.players }
+}
+
 export async function fetchFunds(): Promise<number> {
   const response = await fetch(`${BASE}/finances`, { credentials: 'include' })
   if (!response.ok) throw new Error('Could not load the club funds')

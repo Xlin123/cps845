@@ -3,6 +3,7 @@ import { checkIn, fetchSessionsAttended } from '../api'
 import CreateSession from './CreateSession'
 import DeleteSession from './DeleteSession'
 import NotifyMembers from './NotifyMembers'
+import TeamView from './TeamView'
 import UnpaidSessions from './UnpaidSessions'
 
 type Props = { role: string }
@@ -13,6 +14,7 @@ function MainMenu({ role }: Props) {
   const [deletingSession, setDeletingSession] = useState(false)
   const [viewingUnpaidSessions, setViewingUnpaidSessions] = useState(false)
   const [notifyingMembers, setNotifyingMembers] = useState(false)
+  const [viewingTeam, setViewingTeam] = useState(false)
   const [sessionsAttended, setSessionsAttended] = useState<number | null>(null)
   const [message, setMessage] = useState<Message | null>(null)
 
@@ -55,6 +57,10 @@ function MainMenu({ role }: Props) {
     return <NotifyMembers role={role} onDone={() => setNotifyingMembers(false)} />
   }
 
+  if (viewingTeam) {
+    return <TeamView onDone={() => setViewingTeam(false)} />
+  }
+
   return (
     <section>
       <h2>Main menu</h2>
@@ -77,6 +83,12 @@ function MainMenu({ role }: Props) {
               <span className="menu-card-title">Delete Session</span>
               <p className="menu-card-description" aria-hidden="true">
                 Cancel one or more upcoming sessions.
+              </p>
+            </button>
+            <button className="menu-card" onClick={() => setViewingTeam(true)}>
+              <span className="menu-card-title">Team</span>
+              <p className="menu-card-description" aria-hidden="true">
+                See who has checked in to the session in progress.
               </p>
             </button>
           </>
