@@ -20,6 +20,7 @@ from app.routers.notifications import router as notifications_router
 from app.routers.payments import router as payments_router
 from app.routers.profiles import router as profiles_router
 from app.routers.sessions import router as sessions_router
+from app.routers.team import router as team_router
 
 FRONTEND_DIST = "frontend_dist"
 SWEEP_INTERVAL = timedelta(hours=1)
@@ -69,6 +70,7 @@ app.include_router(payments_router)
 app.include_router(demo_router)
 app.include_router(finances_router)
 app.include_router(notifications_router)
+app.include_router(team_router)
 
 
 @app.get("/api/health")
